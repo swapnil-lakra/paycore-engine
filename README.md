@@ -53,7 +53,7 @@ mvn test-compile
 
 - [x] **Phase 3:** Custom runtime exception hierarchy and `PaymentConstants`
 
-- [ ] **Phase 4:** Repository interfaces (`AccountRepository`, `TransactionRepository`) and in-memory implementations
+- [x] **Phase 4:** Repository interfaces (`AccountRepository`, `TransactionRepository`) and in-memory implementations
 
 - [ ] **Phase 5:** Polymorphic payment processors (`PaymentProcessor`, `AbstractPaymentProcessor`, gateway implementations) and registry
 
