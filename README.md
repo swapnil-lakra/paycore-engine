@@ -11,18 +11,30 @@ Extensible Core Java payment & wallet processing engine built with strict object
 ```text
 src/main/java/com/paycore/
 ├── domain/
-│   ├── PaymentMode.java          # Supported payment rails (UPI, CARD, NET_BANKING)
-│   ├── TransactionStatus.java    # Transaction outcome states (SUCCESS, FAILED, PENDING)
-│   ├── AuditableEntity.java      # Abstract base with id & createdAt (super constructor chaining)
-│   ├── WalletAccount.java        # Encapsulated balance with controlled deposit() / withdraw()
-│   ├── PaymentRequest.java       # Immutable payment request DTO
-│   ├── TransactionReceipt.java   # Immutable transaction receipt DTO
-│   └── PaymentConstants.java     # Non-instantiable utility class with public static final constants
+│   ├── PaymentMode.java              # Supported payment rails (UPI, CARD, NET_BANKING)
+│   ├── TransactionStatus.java        # Transaction outcome states (SUCCESS, FAILED, PENDING)
+│   ├── AuditableEntity.java          # Abstract base with id & createdAt (super constructor chaining)
+│   ├── WalletAccount.java            # Encapsulated balance with controlled deposit() / withdraw()
+│   ├── PaymentRequest.java           # Immutable payment request DTO
+│   ├── TransactionReceipt.java       # Immutable transaction receipt DTO
+│   └── PaymentConstants.java         # Non-instantiable utility class with public static final constants
 ├── exception/
-│   ├── PaymentException.java           # Base unchecked domain exception
+│   ├── PaymentException.java               # Base unchecked domain exception
 │   ├── InsufficientBalanceException.java # Insufficient wallet funds exception
 │   └── InvalidPaymentException.java      # Invalid payment state/input exception
-└── repository/                   # Planned (Phase 4)
+├── repository/
+│   ├── AccountRepository.java            # Account persistence contract
+│   ├── TransactionRepository.java        # Transaction history persistence contract
+│   ├── InMemoryAccountRepository.java    # Thread-safe in-memory account store
+│   └── InMemoryTransactionRepository.java# Thread-safe in-memory transaction store
+├── gateway/
+│   ├── PaymentProcessor.java             # Gateway interface + Java 8 default supportsRefund()
+│   ├── AbstractPaymentProcessor.java     # Final process() flow, validation, receipt builder & abstract hook
+│   ├── UpiPaymentProcessor.java          # UPI gateway implementation
+│   ├── CardPaymentProcessor.java         # Card gateway implementation (supportsRefund = true)
+│   ├── NetBankingPaymentProcessor.java   # NetBanking gateway implementation
+│   └── PaymentProcessorRegistry.java     # EnumMap-based runtime processor lookup
+└── service/                          # Planned (Phase 6)
 ```
 
 ## Key OOP & Design Decisions
@@ -36,6 +48,10 @@ src/main/java/com/paycore/
 - **Unchecked Domain Exceptions:** `PaymentException` extends `RuntimeException` so business failure cases (`InsufficientBalanceException`, `InvalidPaymentException`) propagate cleanly without polluting every method signature with checked `throws` clauses.
 
 - **Non-Instantiable Constants:** `PaymentConstants` uses a `private` constructor and `final` class declaration with `public static final` values and zero mutable static state.
+
+- **Template Method & Runtime Polymorphism:** `AbstractPaymentProcessor` keeps `process() final` to protect validation and receipt creation while delegating `executeGatewayPayment()` to mode-specific processors routed via `PaymentProcessorRegistry`.
+
+- **Interface Contract vs. Default Capabilities:** `PaymentProcessor` defines core processing behavior and provides a `default boolean supportsRefund()` hook overridden only by gateways that support refunds (`CardPaymentProcessor`).
 
 ## Build & Verification
 
@@ -55,7 +71,7 @@ mvn test-compile
 
 - [x] **Phase 4:** Repository interfaces (`AccountRepository`, `TransactionRepository`) and in-memory implementations
 
-- [ ] **Phase 5:** Polymorphic payment processors (`PaymentProcessor`, `AbstractPaymentProcessor`, gateway implementations) and registry
+- [x] **Phase 5:** Polymorphic payment processors (`PaymentProcessor`, `AbstractPaymentProcessor`, gateway implementations) and registry
 
 - [ ] **Phase 6:** `PaymentService` with constructor injection, JUnit 5 unit tests, and full architecture guide
 
