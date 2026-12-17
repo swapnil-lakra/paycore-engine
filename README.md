@@ -34,7 +34,13 @@ src/main/java/com/paycore/
 │   ├── CardPaymentProcessor.java         # Card gateway implementation (supportsRefund = true)
 │   ├── NetBankingPaymentProcessor.java   # NetBanking gateway implementation
 │   └── PaymentProcessorRegistry.java     # EnumMap-based runtime processor lookup
-└── service/                          # Planned (Phase 6)
+├── service/
+│   └── PaymentService.java               # Orchestrates payment flow via Constructor DI
+├── Main.java                             # Manual dependency graph wiring & CLI demo flow
+└── ...
+
+src/test/java/com/paycore/
+└── PaymentServiceTest.java               # JUnit 5 tests for payment flow, exceptions & equality
 ```
 
 ## Key OOP & Design Decisions
@@ -53,12 +59,19 @@ src/main/java/com/paycore/
 
 - **Interface Contract vs. Default Capabilities:** `PaymentProcessor` defines core processing behavior and provides a `default boolean supportsRefund()` hook overridden only by gateways that support refunds (`CardPaymentProcessor`).
 
+- **Constructor-Based Dependency Injection (DIP):** `PaymentService` receives `AccountRepository`, `TransactionRepository`, and `PaymentProcessorRegistry` via its constructor rather than instantiating concrete classes with `new`, keeping orchestration decoupled and testable.
+
+- **Domain Orchestration & Atomic State Flow:** `PaymentService` validates account existence and sufficient balance before invoking the selected gateway processor, withdrawing funds, persisting updated state, and recording the immutable receipt.
+
 ## Build & Verification
 
 Prerequisites: **Java 25** and **Apache Maven 3.9+**.
 
 ```bash
 mvn test-compile
+
+mvn test
+java -cp target/classes com.paycore.Main
 ```
 
 ## Development Roadmap
@@ -73,7 +86,7 @@ mvn test-compile
 
 - [x] **Phase 5:** Polymorphic payment processors (`PaymentProcessor`, `AbstractPaymentProcessor`, gateway implementations) and registry
 
-- [ ] **Phase 6:** `PaymentService` with constructor injection, JUnit 5 unit tests, and full architecture guide
+- [x] **Phase 6:** `PaymentService` with constructor injection, JUnit 5 unit tests, and full architecture guide
 
 ## License
 
