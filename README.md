@@ -6,7 +6,7 @@ Extensible Core Java payment & wallet processing engine built with strict object
 
 `paycore-engine` models core wallet and payment domain behavior using pure Core Java (JDK 25) and Maven. Rather than relying on mutable public fields or generic CRUD patterns, the codebase enforces invariants at construction and state-transition boundaries—laying a clean foundation for Spring Boot service layers, dependency injection, and automated testing in upcoming phases.
 
-## Architecture Snapshot (Up to Phase 3)
+## Architecture Snapshot (Up to Phase 6)
 
 ```text
 src/main/java/com/paycore/
